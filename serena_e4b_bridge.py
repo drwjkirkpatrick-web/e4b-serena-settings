@@ -20,8 +20,11 @@ from mcp.client.stdio import stdio_client
 LLM_BASE_URL = "http://127.0.0.1:8091/v1"
 LLM_MODEL = "gemma-4-e4b-qat"
 MAX_TOKENS = 17000          # 17K per turn — per user request, large budget for full game gen
-TEMPERATURE = 0.6
+TEMPERATURE = 0.4
 TOP_P = 0.95
+TOP_K = 40
+REPEAT_PENALTY = 1.0
+THINKING = False
 MAX_TURNS = 30              # more turns for complex game generation
 SERENA_BIN = "/home/walker/.local/bin/serena"
 PROJECT_DIR = "/home/walker/projects/crypt-shadowking-e4b"
@@ -31,7 +34,7 @@ LOG_FILE = "/home/walker/projects/crypt-shadowking-e4b/agent_log.json"
 with open(os.path.join(os.path.dirname(__file__), "system_prompt.txt")) as f:
     GAME_SYSTEM_PROMPT = f.read()
 
-SYSTEM_PROMPT = GAME_SYSTEM_PROMPT + "\n\n" + """\
+SYSTEM_PROMPT = GAME_SYSTEM_PROMPT + "\n/no_think\n\n" + """\
 You are a coding agent with access to Serena MCP tools for semantic code analysis and editing.
 
 You are working on an HTML/JS project at: {project}
@@ -98,6 +101,8 @@ def call_llm(messages: list, tools: list, turn: int) -> dict:
         "max_tokens": MAX_TOKENS,
         "temperature": TEMPERATURE,
         "top_p": TOP_P,
+        "top_k": TOP_K,
+        "repeat_penalty": REPEAT_PENALTY,
     }
     if tools:
         payload["tools"] = tools

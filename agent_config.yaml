@@ -7,8 +7,11 @@ llm:
   base_url: "http://127.0.0.1:8091/v1"
   model: "gemma-4-e4b-qat"
   max_tokens: 17000        # per-turn budget (reasoning + generation)
-  temperature: 0.6
+  temperature: 0.4         # optimum from 51-test sweep (0.4-0.6 sweet spot)
   top_p: 0.95
+  top_k: 40                # optimum from sweep
+  repeat_penalty: 1.0      # KEY FINDING: 1.0 (disabled) gives +9% speed, no accuracy loss
+  thinking: false           # off saves tokens, no quality loss on HTML generation
   timeout: 4000.0          # httpx timeout in seconds (CRITICAL: default 600s kills E4B)
   context_window: 32768    # model's context window (must match -c flag on server)
 

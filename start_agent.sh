@@ -33,9 +33,12 @@ else
     echo "  Starting E4B llama-server..."
     GGML_CUDA_ENABLE_UNIFIED_MEMORY=1 setsid "$HOME/llama.cpp/build/bin/llama-server" \
         -m "$HOME/models/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf" \
+        -md "$HOME/models/mtp-gemma-4-E4B-it.gguf" \
+        --spec-type draft-mtp --spec-draft-n-max 4 --spec-draft-p-min 0.8 \
         --alias gemma-4-e4b-qat --host 127.0.0.1 --port 8091 \
-        -ngl 99 -c 32768 -ctk q4_0 -ctv q4_0 \
-        -b 64 -ub 64 -fa on --jinja --fit off -np 1 \
+        -ngl 99 -c 32768 -ctk f16 -ctv f16 \
+        -b 512 -ub 512 -fa on --jinja --fit off -np 1 -t 6 \
+        --temp 0.4 --top-p 0.95 --top-k 40 --repeat-penalty 1.0 \
         > /tmp/e4b_server.log 2>&1 &
     echo "  Waiting for server..."
     for i in $(seq 1 60); do

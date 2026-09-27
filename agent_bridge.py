@@ -24,10 +24,13 @@ def load_config(config_path: str) -> dict:
             "base_url": "http://127.0.0.1:8091/v1",
             "model": "gemma-4-e4b-qat",
             "max_tokens": 17000,
-            "temperature": 0.6,
+            "temperature": 0.4,
             "top_p": 0.95,
+            "top_k": 40,
+            "repeat_penalty": 1.0,
+            "thinking": False,
             "timeout": 4000.0,
-            "context_window": 32768,  # model's context window size in tokens
+            "context_window": 32768,
         },
         "agent": {"max_turns": 30, "max_tool_result_chars": 8000},
         "serena": {"bin": "/home/walker/.local/bin/serena", "context": "", "project": ""},
@@ -225,6 +228,8 @@ def call_llm(messages: list, tools: list, cfg: dict) -> dict:
         "max_tokens": cfg["llm"]["max_tokens"],
         "temperature": cfg["llm"]["temperature"],
         "top_p": cfg["llm"]["top_p"],
+        "top_k": cfg["llm"].get("top_k", 40),
+        "repeat_penalty": cfg["llm"].get("repeat_penalty", 1.0),
     }
     if tools:
         payload["tools"] = tools
